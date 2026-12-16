@@ -4,7 +4,8 @@ export const TEST_LICENSE_KEY = 'TUBENOTES-PRO-TEST';
 // Uses the same Polar Organization ID as SnapList
 export const POLAR_ORGANIZATION_ID = 'b81b2836-51f3-4e5b-a29b-1f0ec7df137e';
 // Create a "TubeNotes Pro" product in Polar and replace this Checkout Link before publishing
-export const PRO_CHECKOUT_URL = 'https://polar.sh/snaplist';
+export const PRO_CHECKOUT_URL =
+  'https://buy.polar.sh/polar_cl_jzz3Y4bnLaUKsMtzGgfyXcfoRMvqWoCx6NISK3wG2dB';
 
 export interface ProLicenseState {
   isPro: boolean;
