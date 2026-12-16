@@ -36,6 +36,12 @@ import {
   clearStoredLicenseState,
   getStoredLicenseState,
 } from '../../shared/license';
+import {
+  COPY,
+  LANG_STORAGE_KEY,
+  detectDefaultLang,
+  type Lang,
+} from '../../shared/i18n';
 
 export default function App() {
   const [data, setData] = useState<VideoTranscriptData | null>(null);
@@ -49,8 +55,14 @@ export default function App() {
   const [licenseInput, setLicenseInput] = useState('');
   const [licenseError, setLicenseError] = useState<string | null>(null);
   const [isActivating, setIsActivating] = useState(false);
+  const [lang, setLang] = useState<Lang>(detectDefaultLang);
+  const t = COPY[lang];
 
   useEffect(() => {
+    chrome.storage?.local?.get([LANG_STORAGE_KEY], (res: Record<string, unknown>) => {
+      const saved = res?.[LANG_STORAGE_KEY];
+      if (saved === 'zh' || saved === 'en') setLang(saved);
+    });
     void getStoredLicenseState().then((state) => {
       setIsPro(state.isPro);
     });
@@ -204,6 +216,12 @@ export default function App() {
     await clearStoredLicenseState();
   }
 
+  function toggleLang() {
+    const next: Lang = lang === 'zh' ? 'en' : 'zh';
+    setLang(next);
+    chrome.storage?.local?.set({ [LANG_STORAGE_KEY]: next });
+  }
+
   return (
     <div className="flex h-screen flex-col bg-slate-50 text-slate-900">
       {/* Header */}
@@ -214,30 +232,36 @@ export default function App() {
           </div>
           <div>
             <h1 className="text-sm font-semibold leading-none text-slate-900">TubeNotes</h1>
-            <p className="mt-0.5 text-[11px] text-slate-500">
-              YouTube Transcript &amp; Markdown
-            </p>
+            <p className="mt-0.5 text-[11px] text-slate-500">{t.subtitle}</p>
           </div>
         </div>
 
-        {isPro ? (
+        <div className="flex items-center gap-1.5">
           <button
-            onClick={handleResetPro}
-            title="Click to deactivate Pro (for testing)"
-            className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-1 text-xs font-semibold text-amber-800 hover:bg-amber-200"
+            onClick={toggleLang}
+            className="rounded-full border border-slate-200 bg-slate-50 px-2 py-1 text-[11px] font-semibold text-slate-600 hover:bg-slate-100"
           >
-            <Crown className="h-3.5 w-3.5" />
-            PRO
+            {lang === 'zh' ? 'EN' : '繁中'}
           </button>
-        ) : (
-          <button
-            onClick={() => setShowProModal(true)}
-            className="inline-flex items-center gap-1 rounded-full bg-rose-50 px-2.5 py-1 text-xs font-semibold text-rose-700 hover:bg-rose-100"
-          >
-            <Crown className="h-3.5 w-3.5" />
-            Upgrade
-          </button>
-        )}
+          {isPro ? (
+            <button
+              onClick={handleResetPro}
+              title="Click to deactivate Pro (for testing)"
+              className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-1 text-xs font-semibold text-amber-800 hover:bg-amber-200"
+            >
+              <Crown className="h-3.5 w-3.5" />
+              PRO
+            </button>
+          ) : (
+            <button
+              onClick={() => setShowProModal(true)}
+              className="inline-flex items-center gap-1 rounded-full bg-rose-50 px-2.5 py-1 text-xs font-semibold text-rose-700 hover:bg-rose-100"
+            >
+              <Crown className="h-3.5 w-3.5" />
+              {t.upgrade}
+            </button>
+          )}
+        </div>
       </header>
 
       {/* Primary Action Bar */}
@@ -248,7 +272,7 @@ export default function App() {
           className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-rose-600 px-3 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-rose-700 disabled:opacity-60"
         >
           <Subtitles className="h-3.5 w-3.5" />
-          {isLoading ? 'Extracting...' : 'Grab Transcript'}
+          {isLoading ? t.extracting : t.grab}
         </button>
 
         {data && data.languages.length > 1 && (
@@ -285,12 +309,9 @@ export default function App() {
           <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-50 text-rose-600">
             <Subtitles className="h-6 w-6" />
           </div>
-          <h2 className="text-sm font-semibold text-slate-800">
-            Clean YouTube transcripts in 1 click
-          </h2>
+          <h2 className="text-sm font-semibold text-slate-800">{t.emptyTitle}</h2>
           <p className="mt-1.5 max-w-[260px] text-xs leading-relaxed text-slate-500">
-            Open any YouTube video and click{' '}
-            <strong className="text-slate-700">Grab Transcript</strong>. Click any timestamp to jump in the video, or export straight to Notion, Obsidian, or ChatGPT.
+            {t.emptyDesc}
           </p>
         </div>
       ) : (
@@ -308,9 +329,9 @@ export default function App() {
                 }
                 className="flex-1 rounded-md border border-slate-200 bg-white px-2 py-1 text-[11px] font-medium text-slate-700 outline-none"
               >
-                <option value="summary">AI Prompt: TL;DR + Key Sections</option>
-                <option value="steps">AI Prompt: Step-by-Step Checklist</option>
-                <option value="quotes">AI Prompt: Top Insights &amp; Quotes</option>
+                <option value="summary">{t.promptSummary}</option>
+                <option value="steps">{t.promptSteps}</option>
+                <option value="quotes">{t.promptQuotes}</option>
               </select>
               <button
                 onClick={handleCopyAiPrompt}
@@ -319,12 +340,12 @@ export default function App() {
                 {copiedType === 'ai' ? (
                   <>
                     <Check className="h-3 w-3 text-emerald-400" />
-                    Copied!
+                    {t.copied}
                   </>
                 ) : (
                   <>
                     <Sparkles className="h-3 w-3" />
-                    Copy AI Prompt
+                    {t.copyAi}
                   </>
                 )}
               </button>
@@ -339,7 +360,7 @@ export default function App() {
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search inside transcript..."
+                placeholder={t.searchPlaceholder}
                 className="w-full rounded-md border border-slate-200 bg-slate-50 py-1.5 pl-8 pr-3 text-xs outline-none focus:border-rose-400 focus:bg-white"
               />
             </div>
@@ -368,14 +389,14 @@ export default function App() {
           {isTruncated && (
             <div className="flex items-center justify-between border-t border-amber-200 bg-amber-50 px-4 py-2 text-xs text-amber-900">
               <span>
-                Free plan shows <strong>{FREE_PARAGRAPH_LIMIT}</strong> of{' '}
-                <strong>{filteredParagraphs.length}</strong> sections.
+                {t.freeLimitPrefix} <strong>{FREE_PARAGRAPH_LIMIT}</strong> {t.of}{' '}
+                <strong>{filteredParagraphs.length}</strong> {t.sections}
               </span>
               <button
                 onClick={() => setShowProModal(true)}
                 className="font-semibold text-rose-700 underline hover:text-rose-900"
               >
-                Unlock All
+                {t.unlockAll}
               </button>
             </div>
           )}
@@ -391,7 +412,7 @@ export default function App() {
               ) : (
                 <Copy className="h-3.5 w-3.5" />
               )}
-              Text
+              {t.textBtn}
             </button>
 
             <button
@@ -403,7 +424,7 @@ export default function App() {
               ) : (
                 <FileCode2 className="h-3.5 w-3.5" />
               )}
-              MD
+              {t.mdBtn}
             </button>
 
             <button
@@ -438,7 +459,7 @@ export default function App() {
                 </div>
                 <div>
                   <h3 className="text-sm font-bold text-slate-900">TubeNotes Pro</h3>
-                  <p className="text-xs text-slate-500">Full transcripts, Markdown &amp; SRT</p>
+                  <p className="text-xs text-slate-500">{t.modalSub}</p>
                 </div>
               </div>
               <button
@@ -452,28 +473,28 @@ export default function App() {
             <ul className="mt-4 space-y-1.5 text-xs text-slate-600">
               <li className="flex items-center gap-2">
                 <Check className="h-3.5 w-3.5 text-emerald-600" />
-                Full-length video transcripts (no 15-section cap)
+                {t.feat1}
               </li>
               <li className="flex items-center gap-2">
                 <Check className="h-3.5 w-3.5 text-emerald-600" />
-                Clickable-timestamp Markdown for Obsidian &amp; Notion
+                {t.feat2}
               </li>
               <li className="flex items-center gap-2">
                 <Check className="h-3.5 w-3.5 text-emerald-600" />
-                1-click .srt subtitle &amp; .md file downloads
+                {t.feat3}
               </li>
             </ul>
 
             <div className="mt-4 space-y-2 border-t border-slate-100 pt-4">
               <label className="block text-[11px] font-medium text-slate-600">
-                License Key (Test key: <code className="font-mono">{TEST_LICENSE_KEY}</code>)
+                {t.licenseLabel} <code className="font-mono">{TEST_LICENSE_KEY}</code>)
               </label>
               <div className="flex gap-2">
                 <input
                   type="text"
                   value={licenseInput}
                   onChange={(e) => setLicenseInput(e.target.value)}
-                  placeholder="Enter Polar license key..."
+                  placeholder={t.licensePlaceholder}
                   className="flex-1 rounded-lg border border-slate-300 px-3 py-1.5 text-xs outline-none focus:border-rose-500"
                 />
                 <button
@@ -481,7 +502,7 @@ export default function App() {
                   disabled={isActivating}
                   className="rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-rose-700 disabled:opacity-60"
                 >
-                  {isActivating ? '...' : 'Activate'}
+                  {isActivating ? '...' : t.activate}
                 </button>
               </div>
               {licenseError && <p className="text-[11px] text-rose-600">{licenseError}</p>}
@@ -494,7 +515,7 @@ export default function App() {
               className="mt-4 flex w-full items-center justify-center gap-1.5 rounded-lg bg-slate-900 py-2 text-xs font-semibold text-white hover:bg-slate-800"
             >
               <Download className="h-3.5 w-3.5" />
-              Get Pro License ($15 lifetime)
+              {t.buyBtn}
             </a>
           </div>
         </div>
