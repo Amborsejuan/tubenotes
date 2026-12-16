@@ -1,0 +1,4 @@
+{
+  "appName": { "message": "TubeNotes — YouTube 字幕整理與 Markdown 筆記" },
+  "appDesc": { "message": "一鍵擷取 YouTube 字幕並合併段落，支援點擊時間軸跳轉、複製 AI 摘要提示詞，並匯出 Notion/Obsidian Markdown 與 SRT。" }
+}

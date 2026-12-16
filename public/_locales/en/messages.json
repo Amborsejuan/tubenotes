@@ -1,0 +1,4 @@
+{
+  "appName": { "message": "TubeNotes — YouTube Transcript & Markdown Notes" },
+  "appDesc": { "message": "Extract clean YouTube transcripts, click timestamps to jump, and export to Obsidian/Notion Markdown, SRT, or AI prompts locally." }
+}

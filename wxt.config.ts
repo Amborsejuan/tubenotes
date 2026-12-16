@@ -7,9 +7,9 @@ export default defineConfig({
     plugins: [tailwindcss()],
   }),
   manifest: {
-    name: 'TubeNotes — YouTube Transcript & Markdown Notes',
-    description:
-      'Extract clean YouTube transcripts, click timestamps to jump, and export to Obsidian/Notion Markdown, SRT, or AI prompts locally.',
+    default_locale: 'en',
+    name: '__MSG_appName__',
+    description: '__MSG_appDesc__',
     icons: {
       16: 'icon/16.png',
       48: 'icon/48.png',
